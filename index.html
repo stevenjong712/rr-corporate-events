@@ -516,6 +516,10 @@ label.f input:disabled,label.f textarea:disabled,.inp:disabled{opacity:.7;cursor
       <div class="rcard"><h3>Performa per sales</h3><div class="rtable" id="rp-sales"></div><p class="hint">Berdasarkan akun yang pertama kali membuat booking.</p></div>
       <div class="rcard"><h3>Alasan cancel terbanyak</h3><div class="rtable" id="rp-reasons"></div></div>
     </div>
+    <div class="rgrid">
+      <div class="rcard"><h3>Sumber lead</h3><div class="rtable" id="rp-sources"></div><p class="hint">Isi "Sumber lead" di setiap booking supaya terlihat channel mana yang paling banyak menghasilkan event.</p></div>
+      <div class="rcard"><h3>Per iklan IG/FB</h3><div class="rtable" id="rp-ads"></div><p class="hint">Booking dari iklan, dikelompokkan menurut kolom "Iklan / detail sumber".</p></div>
+    </div>
   </div>
 </div>
 
@@ -535,6 +539,8 @@ label.f input:disabled,label.f textarea:disabled,.inp:disabled{opacity:.7;cursor
         <label class="f"><span class="lbl">PIC hari event</span><input id="f-pic" placeholder="Nama PIC"></label>
         <label class="f"><span class="lbl">No. telp / WA<span class="req">*</span></span><input id="f-phone" type="tel" required placeholder="08…"></label>
         <label class="f span2"><span class="lbl">Email</span><input id="f-email" type="email" placeholder="Opsional"></label>
+        <label class="f"><span class="lbl">Sumber lead</span><select id="f-source" class="inp"></select></label>
+        <label class="f"><span class="lbl">Iklan / detail sumber</span><input id="f-sourcedetail" placeholder="Iklan mana, siapa yang refer…" list="dl-source"><datalist id="dl-source"></datalist></label>
       </div>
     </section>
 
@@ -912,15 +918,23 @@ function dpState(b){
   return {cls:"due",txt:"DP belum masuk"+(b.dpAmount?" · "+rp(b.dpAmount):"")};
 }
 
+/* ---------- lead source ---------- */
+const LEAD_SOURCES=[["meta_wa","Iklan IG/FB → WhatsApp / DM"],["meta_form","Iklan IG/FB → Form"],["ig_organic","Instagram organik"],["repeat","Repeat customer"],["referral","Referral / kenalan"],["walkin","Walk-in / datang langsung"],["google","Google / Maps"],["other","Lainnya"]];
+const LS_LABEL=Object.fromEntries(LEAD_SOURCES);
+const lsLabel=k=>k?(LS_LABEL[k]||k):"Belum diisi";
+const LEAD_DETAILS=["Year-End Gathering","Office Decision Makers","Arisan & Social Gathering","Retargeting","New Sales (video)","RR Corporate Ads (form)"];
+$("#f-source").innerHTML=`<option value="">— Pilih sumber —</option>`+LEAD_SOURCES.map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("#dl-source").innerHTML=LEAD_DETAILS.map(v=>`<option value="${v}"></option>`).join("");
+
 /* ---------- mapping DB <-> app ---------- */
 function fromRow(r){return{id:r.id,company:r.company||"",customer:r.customer||"",pic:r.pic||"",phone:r.phone||"",email:r.email||"",
   eventDate:r.event_date||"",startTime:r.start_time||"",endTime:r.end_time||"",pax:r.pax||0,area:r.area||"",eventName:r.event_name||"",setup:r.setup||"",
   status:r.status,dpNeeded:r.dp_needed,dpAmount:r.dp_amount||0,dpDate:r.dp_date||"",dpReceived:r.dp_received,dpLink:r.dp_link||"",dpProofPath:r.dp_proof_path||"",
-  menuType:r.menu_type||"",items:r.items||[],alacarte:r.alacarte||[],pricePerPax:r.price_per_pax||0,total:r.total||0,withService:!!r.with_service,withTax:!!r.with_tax,special:r.special||"",notes:r.notes||"",updatedAt:r.updated_at,cancelledAt:r.cancelled_at||"",cancelReason:r.cancel_reason||"",createdBy:r.created_by||null,createdAt:r.created_at||""}}
+  menuType:r.menu_type||"",items:r.items||[],alacarte:r.alacarte||[],pricePerPax:r.price_per_pax||0,total:r.total||0,withService:!!r.with_service,withTax:!!r.with_tax,special:r.special||"",notes:r.notes||"",updatedAt:r.updated_at,cancelledAt:r.cancelled_at||"",cancelReason:r.cancel_reason||"",createdBy:r.created_by||null,createdAt:r.created_at||"",leadSource:r.lead_source||"",leadDetail:r.lead_detail||""}}
 function toRow(b){return{company:b.company||null,customer:b.customer,pic:b.pic||null,phone:b.phone||null,email:b.email||null,
   event_date:b.eventDate||null,start_time:b.startTime||null,end_time:b.endTime||null,pax:b.pax||0,area:b.area||null,event_name:b.eventName||null,setup:b.setup||null,
   status:b.status,dp_needed:!!b.dpNeeded,dp_amount:b.dpAmount||0,dp_date:b.dpDate||null,dp_received:!!b.dpReceived,dp_link:b.dpLink||null,dp_proof_path:b.dpProofPath||null,
-  menu_type:b.menuType||null,items:b.items||[],alacarte:b.alacarte||[],price_per_pax:b.pricePerPax||0,total:b.total||0,with_service:!!b.withService,with_tax:!!b.withTax,special:b.special||null,notes:b.notes||null}}
+  menu_type:b.menuType||null,items:b.items||[],alacarte:b.alacarte||[],price_per_pax:b.pricePerPax||0,total:b.total||0,with_service:!!b.withService,with_tax:!!b.withTax,special:b.special||null,notes:b.notes||null,lead_source:b.leadSource||null,lead_detail:b.leadDetail||null}}
 
 /* ---------- auth flow ---------- */
 function show(view){["#v-login","#v-pending","#v-app"].forEach(v=>$(v).hidden=v!==view)}
@@ -1163,7 +1177,7 @@ function openForm(b){
   const f=b||{status:"early",dpNeeded:true,menuType:"Prasmanan",items:[]};
   $("#sheet-title").textContent=b?(can.editDp()?"Edit booking":"Detail booking"):"Booking baru";
   const set=(id,v)=>{$(id).value=v??""};
-  set("#f-company",f.company);set("#f-customer",f.customer);set("#f-pic",f.pic);set("#f-phone",f.phone);set("#f-email",f.email);
+  set("#f-company",f.company);set("#f-customer",f.customer);set("#f-pic",f.pic);set("#f-phone",f.phone);set("#f-email",f.email);set("#f-source",f.leadSource);set("#f-sourcedetail",f.leadDetail);
   set("#f-date",f.eventDate);set("#f-start",f.startTime);set("#f-end",f.endTime);set("#f-pax",f.pax||"");set("#f-area",f.area);set("#f-eventname",f.eventName);set("#f-setup",f.setup);
   set("#f-dpamount",f.dpAmount?Number(f.dpAmount).toLocaleString("id-ID"):"");set("#f-dpdate",f.dpDate);$("#f-dpreceived").checked=!!f.dpReceived;set("#f-dplink",f.dpLink);
   set("#f-price",f.pricePerPax?Number(f.pricePerPax).toLocaleString("id-ID"):"");$("#f-svc").checked=!!f.withService;$("#f-tax").checked=!!f.withTax;renderCalc();
@@ -1223,7 +1237,8 @@ $("#form").addEventListener("submit",async e=>{
     eventDate:$("#f-date").value,startTime:$("#f-start").value,endTime:$("#f-end").value,pax,area:$("#f-area").value.trim(),eventName:$("#f-eventname").value.trim(),setup:$("#f-setup").value.trim(),
     status,dpNeeded:status==="confirmed"?dpNeeded:true,dpAmount:num($("#f-dpamount").value),dpDate:$("#f-dpdate").value,dpReceived:$("#f-dpreceived").checked,dpLink:$("#f-dplink").value.trim(),
     dpProofPath:pendingProof||"",menuType:getRadio("menutype"),items,alacarte,pricePerPax:price,withService:$("#f-svc").checked,withTax:$("#f-tax").checked,total:calcTotals(subtotalOf(mt,price,pax,items,alacarte),$("#f-svc").checked,$("#f-tax").checked).total,
-    special:$("#f-special").value.trim(),notes:$("#f-notes").value.trim()
+    special:$("#f-special").value.trim(),notes:$("#f-notes").value.trim(),
+    leadSource:$("#f-source").value,leadDetail:$("#f-sourcedetail").value.trim()
   };
   if(!b.customer&&editing)b.customer=editing.customer;
   if(!(editing&&editing.cancelledAt)&&!await confirmConflicts(b,editing?.id))return;
@@ -2000,9 +2015,14 @@ function reportData(year){
   const sales={};all.forEach(b=>{const k=b.createdBy||"-";const s=sales[k]=sales[k]||{id:k,name:personName(b.createdBy),total:0,confirmed:0,cancelled:0,revenue:0,pipeline:0};
     s.total++;if(b.cancelledAt)s.cancelled++;else if(b.status==="confirmed"){s.confirmed++;s.revenue+=bTotal(b)}else s.pipeline+=bTotal(b)});
   const reasons={};cx.forEach(b=>{const r=(b.cancelReason||"").trim();const k=r.toLowerCase()||"__none";reasons[k]=reasons[k]||{reason:r||"Tanpa alasan",count:0,value:0};reasons[k].count++;reasons[k].value+=bTotal(b)});
+  const src={};all.forEach(b=>{const k=b.leadSource||"";const x=src[k]=src[k]||{key:k,name:lsLabel(k),total:0,confirmed:0,cancelled:0,revenue:0};
+    x.total++;if(b.cancelledAt)x.cancelled++;else if(b.status==="confirmed"){x.confirmed++;x.revenue+=bTotal(b)}});
+  const det={};all.filter(b=>b.leadDetail&&(b.leadSource==="meta_wa"||b.leadSource==="meta_form")).forEach(b=>{const k=b.leadDetail.trim();const x=det[k.toLowerCase()]=det[k.toLowerCase()]||{name:k,total:0,confirmed:0,revenue:0};
+    x.total++;if(!b.cancelledAt&&b.status==="confirmed"){x.confirmed++;x.revenue+=bTotal(b)}});
   const revenue=conf.reduce((a,b)=>a+bTotal(b),0);
   return{all,act,conf,pipe,cx,months,revenue,pipeline:pipe.reduce((a,b)=>a+bTotal(b),0),conv:all.length?conf.length/all.length:0,avg:conf.length?revenue/conf.length:0,
-    sales:Object.values(sales).sort((a,b)=>b.revenue-a.revenue||b.total-a.total),reasons:Object.values(reasons).sort((a,b)=>b.count-a.count)};
+    sales:Object.values(sales).sort((a,b)=>b.revenue-a.revenue||b.total-a.total),reasons:Object.values(reasons).sort((a,b)=>b.count-a.count),
+    sources:Object.values(src).sort((a,b)=>(a.key?0:1)-(b.key?0:1)||b.revenue-a.revenue||b.total-a.total),ads:Object.values(det).sort((a,b)=>b.revenue-a.revenue||b.total-a.total)};
 }
 const pct=v=>(v*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%";
 const short=n=>n>=1e9?(n/1e9).toLocaleString("id-ID",{maximumFractionDigits:1})+" M":n>=1e6?(n/1e6).toLocaleString("id-ID",{maximumFractionDigits:1})+" jt":n>=1e3?Math.round(n/1e3)+" rb":String(n);
@@ -2021,6 +2041,13 @@ function renderReport(){
   $("#rp-sales").innerHTML=r.sales.length?`<table><thead><tr><th>Dibuat oleh</th><th class="n">Booking</th><th class="n">Confirmed</th><th class="n">Batal</th><th class="n">Konversi</th><th class="n">Omzet</th></tr></thead><tbody>${r.sales.map(s=>`<tr><td>${esc(s.name)}</td><td class="n">${s.total}</td><td class="n">${s.confirmed}</td><td class="n">${s.cancelled}</td><td class="n">${pct(s.total?s.confirmed/s.total:0)}</td><td class="n">${s.revenue?rp(s.revenue):"-"}</td></tr>`).join("")}</tbody></table>`:`<p class="hint">Belum ada data.</p>`;
   const rmax=Math.max(1,...r.reasons.map(x=>x.count));
   $("#rp-reasons").innerHTML=r.reasons.length?`<table><thead><tr><th>Alasan</th><th class="n">Jumlah</th><th style="width:30%"></th><th class="n">Nilai batal</th></tr></thead><tbody>${r.reasons.map(x=>`<tr><td>${esc(x.reason)}</td><td class="n">${x.count}</td><td><div class="hbar" style="width:${x.count/rmax*100}%"></div></td><td class="n">${x.value?rp(x.value):"-"}</td></tr>`).join("")}</tbody></table>`:`<p class="hint">Tidak ada booking yang dibatalkan di ${repYear}.</p>`;
+  renderSources(r);
+}
+function renderSources(r){
+  const row=x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.total}</td><td class="n">${x.confirmed}</td><td class="n">${pct(x.total?x.confirmed/x.total:0)}</td><td class="n">${x.revenue?rp(x.revenue):"-"}</td></tr>`;
+  const head=`<thead><tr><th>Sumber</th><th class="n">Booking</th><th class="n">Confirmed</th><th class="n">Konversi</th><th class="n">Omzet</th></tr></thead>`;
+  $("#rp-sources").innerHTML=r.sources.length?`<table>${head}<tbody>${r.sources.map(row).join("")}</tbody></table>`:`<p class="hint">Belum ada data.</p>`;
+  $("#rp-ads").innerHTML=r.ads.length?`<table>${head.replace("Sumber","Iklan")}<tbody>${r.ads.map(x=>row({...x,cancelled:0})).join("")}</tbody></table>`:`<p class="hint">Belum ada booking dari iklan yang diisi detailnya.</p>`;
 }
 $("#rp-year").addEventListener("change",e=>{repYear=Number(e.target.value);renderReport()});
 
@@ -2050,6 +2077,10 @@ $("#rp-export").onclick=async()=>{
     xlsxSheet(wb,"Per Sales",[{h:"Dibuat oleh",k:"n",w:26},{h:"Booking",k:"t"},{h:"Confirmed",k:"c"},{h:"Dibatalkan",k:"x"},{h:"Konversi",k:"v",pct:true},{h:"Omzet confirmed",k:"r",w:18,money:true},{h:"Pipeline",k:"p",w:18,money:true}],
       r.sales.map(s=>({n:s.name,t:s.total,c:s.confirmed,x:s.cancelled,v:s.total?s.confirmed/s.total:0,r:s.revenue,p:s.pipeline})));
     xlsxSheet(wb,"Alasan Cancel",[{h:"Alasan",k:"a",w:50},{h:"Jumlah",k:"c"},{h:"Nilai batal",k:"v",w:18,money:true}],r.reasons.map(x=>({a:x.reason,c:x.count,v:x.value})));
+    xlsxSheet(wb,"Sumber Lead",[{h:"Sumber",k:"n",w:30},{h:"Booking",k:"t"},{h:"Confirmed",k:"c"},{h:"Dibatalkan",k:"x"},{h:"Konversi",k:"v",pct:true},{h:"Omzet confirmed",k:"r",w:18,money:true}],
+      r.sources.map(s=>({n:s.name,t:s.total,c:s.confirmed,x:s.cancelled,v:s.total?s.confirmed/s.total:0,r:s.revenue})));
+    xlsxSheet(wb,"Per Iklan",[{h:"Iklan / detail",k:"n",w:30},{h:"Booking",k:"t"},{h:"Confirmed",k:"c"},{h:"Konversi",k:"v",pct:true},{h:"Omzet confirmed",k:"r",w:18,money:true}],
+      r.ads.map(s=>({n:s.name,t:s.total,c:s.confirmed,v:s.total?s.confirmed/s.total:0,r:s.revenue})));
     await saveWb(wb,`Laporan Penjualan Rusty Rabbit ${repYear}.xlsx`);toast("Laporan terdownload");
   }catch(e){console.error(e);toast("Gagal membuat laporan: "+e.message)}
 };
@@ -2061,11 +2092,11 @@ $("#rp-backup").onclick=async()=>{
     const wb=await xlsxBook();
     const st=b=>b.cancelledAt?"Dibatalkan":STATUS[b.status]?.label||b.status;
     xlsxSheet(wb,"Booking",[
-      {h:"ID",k:"id",w:10},{h:"Tanggal event",k:"date",w:13},{h:"Jam mulai",k:"ts",w:9},{h:"Jam selesai",k:"te",w:9},{h:"Status",k:"st",w:12},{h:"Perusahaan",k:"co",w:26},{h:"Customer",k:"cu",w:20},{h:"PIC",k:"pic",w:16},{h:"Telp",k:"ph",w:15},{h:"Email",k:"em",w:22},
+      {h:"ID",k:"id",w:10},{h:"Tanggal event",k:"date",w:13},{h:"Jam mulai",k:"ts",w:9},{h:"Jam selesai",k:"te",w:9},{h:"Status",k:"st",w:12},{h:"Perusahaan",k:"co",w:26},{h:"Customer",k:"cu",w:20},{h:"PIC",k:"pic",w:16},{h:"Telp",k:"ph",w:15},{h:"Email",k:"em",w:22},{h:"Sumber lead",k:"ls",w:22},{h:"Detail sumber",k:"ld",w:22},
       {h:"Jenis acara",k:"ev",w:18},{h:"Area",k:"ar",w:14},{h:"Setup",k:"su",w:28},{h:"Pax",k:"pax",w:7},{h:"Tipe menu",k:"mt",w:12},{h:"Harga/pax",k:"pp",money:true},{h:"Service 7%",k:"sv",w:10},{h:"Pajak 10%",k:"tx",w:10},{h:"Total",k:"tot",w:16,money:true},
       {h:"Perlu DP",k:"dn",w:9},{h:"Nominal DP",k:"da",money:true},{h:"Tgl DP",k:"dd",w:12},{h:"DP diterima",k:"dr",w:11},{h:"Link bukti DP",k:"dl",w:24},{h:"Special request",k:"sp",w:30},{h:"Notes",k:"no",w:30},
       {h:"Dibatalkan pada",k:"ca",w:18},{h:"Alasan batal",k:"cr",w:26},{h:"Dibuat oleh",k:"cb",w:18},{h:"Dibuat",k:"cat",w:18},{h:"Terakhir diubah",k:"ua",w:18}],
-      [...bookings].sort((a,b)=>(a.eventDate||"").localeCompare(b.eventDate||"")).map(b=>({id:b.id.slice(0,8),date:b.eventDate,ts:b.startTime,te:b.endTime,st:st(b),co:b.company,cu:b.customer,pic:b.pic,ph:b.phone,em:b.email,ev:b.eventName,ar:b.area,su:b.setup,pax:+b.pax||0,mt:b.menuType,pp:b.pricePerPax,
+      [...bookings].sort((a,b)=>(a.eventDate||"").localeCompare(b.eventDate||"")).map(b=>({id:b.id.slice(0,8),date:b.eventDate,ts:b.startTime,te:b.endTime,st:st(b),co:b.company,cu:b.customer,pic:b.pic,ph:b.phone,em:b.email,ls:b.leadSource?lsLabel(b.leadSource):"",ld:b.leadDetail,ev:b.eventName,ar:b.area,su:b.setup,pax:+b.pax||0,mt:b.menuType,pp:b.pricePerPax,
         sv:b.withService?"Ya":"Tidak",tx:b.withTax?"Ya":"Tidak",tot:bTotal(b),dn:b.dpNeeded?"Ya":"Tidak",da:b.dpAmount,dd:b.dpDate,dr:b.dpReceived?"Ya":"Tidak",dl:b.dpLink,sp:b.special,no:b.notes,
         ca:b.cancelledAt?new Date(b.cancelledAt).toLocaleString("id-ID"):"",cr:b.cancelReason,cb:personName(b.createdBy),cat:b.createdAt?new Date(b.createdAt).toLocaleString("id-ID"):"",ua:b.updatedAt?new Date(b.updatedAt).toLocaleString("id-ID"):""})));
     const lines=[];bookings.forEach(b=>{bookingLines(b).forEach(l=>{const it=[...(b.items||[]),...(b.alacarte||[])].find(i=>i.name===l.name)||{};lines.push({id:b.id.slice(0,8),date:b.eventDate,co:bName(b),kind:l.kind,name:l.name,qty:num(l.qty)||l.qty,price:num(it.price)||null,note:l.note})})});
