@@ -114,6 +114,53 @@ select.period{border:1px solid var(--line);background:var(--surface);border-radi
   .row{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"d w p" "d m m" "d s s" "a a a";row-gap:8px}
   .date{grid-area:d;align-self:start}.who{grid-area:w}.pax{grid-area:p;text-align:right}.menu{grid-area:m}.st{grid-area:s;flex-direction:row;align-items:center;flex-wrap:wrap}.acts{grid-area:a;justify-content:flex-start}
 }
+
+/* ---------- booking cards ---------- */
+.list.cards{border:0;background:transparent;border-radius:0;overflow:visible;gap:10px}
+.bk-day{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:14px 2px 2px;font-size:13px;font-weight:700;letter-spacing:.02em}
+.bk-day:first-child{padding-top:0}
+.bk-day span{font-weight:500;color:var(--muted);font-size:12px}
+.bk-day .rel{color:var(--accent);margin-right:6px;font-weight:700;font-size:13px}
+.bk{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:box-shadow .15s,border-color .15s}
+.bk:hover{border-color:var(--muted);box-shadow:0 4px 18px rgb(0 0 0 / .06)}
+.bk.past{opacity:.6}
+.bk-date{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:14px 6px;color:var(--ink);border-right:1px solid var(--line)}
+.bk.s-early .bk-date{background:var(--early-soft);box-shadow:inset 4px 0 0 var(--early)}
+.bk.s-negotiation .bk-date{background:var(--nego-soft);box-shadow:inset 4px 0 0 var(--nego)}
+.bk.s-confirmed .bk-date{background:var(--conf-soft);box-shadow:inset 4px 0 0 var(--conf)}
+.bk-date .wd{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.bk-date b{font-family:var(--f-display);font-size:30px;font-weight:700;font-stretch:80%;line-height:1;font-variant-numeric:tabular-nums}
+.bk-date .mo{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.bk-main{padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.bk-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bk-top h3{font-size:17px;font-weight:700;font-stretch:90%;overflow-wrap:anywhere}
+.when{font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.when.soon{background:var(--accent-soft);color:var(--accent)}
+.clash-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--warn);color:var(--surface)}
+.bk-meta{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;padding:4px 9px;border-radius:7px;background:var(--sunken);color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tag svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.tag.area{background:var(--ink);color:var(--surface);font-weight:600}
+.tag.area svg{opacity:1}
+.tag.miss{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.tag.src{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.bk-contact{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.bk-menu{margin:0;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-menu b{font-weight:600}
+.bk-side{padding:14px 16px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px;border-left:1px dashed var(--line);min-width:210px}
+.bk-amt{font-family:var(--f-display);font-size:20px;font-weight:700;font-stretch:85%;font-variant-numeric:tabular-nums;line-height:1.1;text-align:right}
+.bk-amt.none{font-family:var(--f-body);font-size:12.5px;font-weight:500;color:var(--muted)}
+.bk-side .dp{text-align:right}
+.bk-side .acts{flex-wrap:wrap;justify-content:flex-end}
+.bk .pill{background:var(--surface);box-shadow:inset 0 0 0 1px currentColor}
+@media (max-width:760px){
+  .bk{grid-template-columns:62px minmax(0,1fr)}
+  .bk-date b{font-size:26px}
+  .bk-main{padding:12px 12px 10px}
+  .bk-side{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;border-left:0;border-top:1px dashed var(--line);min-width:0;padding:10px 12px}
+  .bk-side .acts{width:100%;justify-content:flex-start}
+  .bk-amt{text-align:left}
+}
 .empty{padding:48px 24px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
 .empty h3{color:var(--ink);font-size:20px}
 .banner{font-size:13px;padding:10px 14px;border-radius:8px;background:var(--accent-soft);color:var(--ink)}
@@ -1031,6 +1078,7 @@ function render(){
     [paxConf.toLocaleString("id-ID"),"Pax confirmed mendatang",""],[dpDue,"DP belum masuk","var(--warn)"]
   ].map(([n,l,c])=>`<div class="stat"><b>${n}</b><span>${c?`<i class="dot" style="background:${c}"></i>`:""}${l}</span></div>`).join("");
   const list=$("#list"),rows=visible(),isCx=filter.period==="cancelled";
+  list.className="list"+(isCx||!rows.length?"":" cards");
   const nCx=bookings.length-active.length;
   const opt=$("#period").querySelector('option[value="cancelled"]');opt.textContent="Dibatalkan / dihapus"+(nCx?` (${nCx})`:"");
   $("#chips").hidden=isCx;
@@ -1054,20 +1102,45 @@ function render(){
   }
   if(!rows.length){list.innerHTML=`<div class="empty"><h3>Tidak ada booking yang cocok</h3><p>Ubah filter status, periode, atau kata pencarian.</p></div>`;return}
   const editable=can.editAll();
-  list.innerHTML=rows.map(b=>{
-    const d=parseD(b.eventDate),dp=dpState(b),past=b.eventDate&&b.eventDate<t;
-    const items=(b.items||[]).filter(i=>i.name).map(i=>i.name);
-    return `<div class="row s-${b.status}${past?" past":""}">
-      <div class="date">${d?`<b>${d.getDate()}</b><span>${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</span>`:`<span>Tgl ?</span>`}</div>
-      <div class="who"><h3>${esc(b.company||b.customer)||"(Tanpa nama)"}</h3><p>${b.company?esc(b.customer||"-"):"Perorangan / tanpa perusahaan"}${b.pic&&b.pic!==b.customer?" · PIC "+esc(b.pic):""} · ${esc(b.phone||"-")}${b.startTime?" · "+esc(b.startTime)+(b.endTime?"–"+esc(b.endTime):""):""}</p></div>
-      <div class="pax"><b>${+b.pax||0}</b><span>pax</span>${amtHtml(b)}</div>
-      <div class="menu"><b>${esc(b.menuType||"-")}</b><span title="${esc(items.join(", "))}">${b.menuType===OTS?"Dipesan di tempat":items.length?esc(items.join(", ")):"Menu belum dipilih"}</span>${b.menuType==="Prasmanan"&&(b.alacarte||[]).length?`<span>+ ${(b.alacarte||[]).length} à la carte</span>`:""}</div>
-      <div class="st">
-        <select class="pill ${b.status}" data-status="${b.id}" aria-label="Ubah status"${editable?"":" disabled"}>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${k===b.status?" selected":""}>${v.label}</option>`).join("")}</select>
-        ${dp?`<span class="dp ${dp.cls}">${esc(dp.txt)}</span>`:""}
+  const ICON={pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>',
+    dish:'<svg viewBox="0 0 24 24"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5"/></svg>'};
+  const clash=typeof clashIds==="function"?clashIds(active.filter(x=>x.eventDate)):new Set();
+  const tp=parseD(t),dayDiff=s=>{const d=parseD(s);return d?Math.round((d-tp)/864e5):null};
+  const relLabel=n=>n===0?"Hari ini":n===1?"Besok":n>1&&n<=14?`H-${n}`:"";
+  let lastDay=null,html="";
+  rows.forEach(b=>{
+    const day=b.eventDate||"";
+    if(day!==lastDay){lastDay=day;
+      const same=rows.filter(x=>(x.eventDate||"")===day),n=dayDiff(day),rl=n!=null&&n>=0&&n<=1?relLabel(n):"";
+      html+=`<div class="bk-day"><div>${rl?`<span class="rel">${rl}</span>`:""}${day?longDate(day):"Tanggal belum diisi"}</div><span>${same.length} event · ${same.reduce((a,x)=>a+(+x.pax||0),0).toLocaleString("id-ID")} pax</span></div>`}
+    const d=parseD(b.eventDate),dp=dpState(b),past=b.eventDate&&b.eventDate<t,n=dayDiff(b.eventDate),rl=n!=null&&n>=0?relLabel(n):"";
+    const items=(b.items||[]).filter(i=>i.name).map(i=>i.name),ac=(b.alacarte||[]).filter(i=>i.name).length;
+    const menuTxt=b.menuType===OTS?"Dipesan di tempat":items.length?esc(items.join(", ")):'<span style="color:var(--muted)">Menu belum dipilih</span>';
+    const v=bTotal(b),src=b.leadSource&&typeof lsLabel==="function"?lsLabel(b.leadSource):"";
+    html+=`<article class="bk s-${b.status}${past?" past":""}">
+      <div class="bk-date">${d?`<span class="wd">${DAYS[d.getDay()].slice(0,3)}</span><b>${d.getDate()}</b><span class="mo">${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</span>`:`<span class="mo">Tgl ?</span>`}</div>
+      <div class="bk-main">
+        <div class="bk-top"><h3>${esc(b.company||b.customer)||"(Tanpa nama)"}</h3>${rl&&!past&&n>1?`<span class="when soon">${rl}</span>`:""}${clash.has(b.id)?`<span class="clash-tag" title="Tanggal, jam & area sama dengan event lain">Bentrok</span>`:""}</div>
+        <div class="bk-meta">
+          ${b.area?`<span class="tag area" title="Area">${ICON.pin}${esc(b.area)}</span>`:`<span class="tag miss">${ICON.pin}Area belum diisi</span>`}
+          <span class="tag">${ICON.clock}${b.startTime?esc(b.startTime)+(b.endTime?"–"+esc(b.endTime):""):"Jam belum diisi"}</span>
+          <span class="tag">${ICON.users}${+b.pax||0} pax</span>
+          <span class="tag">${ICON.dish}${esc(b.menuType||"-")}</span>
+          ${src?`<span class="tag src">${esc(src)}</span>`:""}
+        </div>
+        <p class="bk-contact">${b.company?esc(b.customer||"-"):"Perorangan"}${b.pic&&b.pic!==b.customer?" · PIC "+esc(b.pic):""} · ${esc(b.phone||"-")}${b.eventName?" · "+esc(b.eventName):""}</p>
+        <p class="bk-menu" title="${esc(items.join(", "))}">${menuTxt}${b.menuType==="Prasmanan"&&ac?` <b>+ ${ac} à la carte</b>`:""}</p>
       </div>
-      <div class="acts"><button class="btn sm" type="button" data-beo="${b.id}">BEO</button>${can.quote&&can.quote()?`<button class="btn sm" type="button" data-quote="${b.id}">Quotation</button>`:""}<button class="btn sm ghost" type="button" data-edit="${b.id}">${can.editDp()?"Edit":"Lihat"}</button></div>
-    </div>`}).join("");
+      <div class="bk-side">
+        <select class="pill ${b.status}" data-status="${b.id}" aria-label="Ubah status"${editable?"":" disabled"}>${Object.entries(STATUS).map(([k,x])=>`<option value="${k}"${k===b.status?" selected":""}>${x.label}</option>`).join("")}</select>
+        <div><div class="bk-amt${v?"":" none"}">${v?rp(v):"Harga belum diisi"}</div>${dp?`<div class="dp ${dp.cls}">${esc(dp.txt)}</div>`:""}</div>
+        <div class="acts"><button class="btn sm" type="button" data-beo="${b.id}">BEO</button>${can.quote&&can.quote()?`<button class="btn sm" type="button" data-quote="${b.id}">Quotation</button>`:""}<button class="btn sm primary" type="button" data-edit="${b.id}">${can.editDp()?"Edit":"Lihat"}</button></div>
+      </div>
+    </article>`;
+  });
+  list.innerHTML=html;
 }
 
 /* ---------- booking form ---------- */
