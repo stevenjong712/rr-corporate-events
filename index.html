@@ -168,6 +168,24 @@ select.period{border:1px solid var(--line);background:var(--surface);border-radi
   .bk-side .acts{width:100%;justify-content:flex-start}
   .bk-amt{text-align:left}
 }
+.calert{border:1px solid var(--nego);background:var(--nego-soft);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.calert.hard{border-color:var(--warn);background:var(--accent-soft)}
+.calert .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.calert .ch svg{width:20px;height:20px;fill:none;stroke:var(--nego);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.calert.hard .ch svg{stroke:var(--warn)}
+.calert .ch span{color:var(--muted);font-size:13px}
+.calert ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.calert li{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:13px;background:var(--surface);border-radius:8px;padding:7px 10px}
+.calert .lv{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--nego);color:var(--surface);white-space:nowrap}
+.calert li.clash .lv{background:var(--warn)}
+.calert .dt{font-weight:600}
+.calert .pr{min-width:0;overflow-wrap:anywhere}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.near-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--nego);color:var(--surface)}
+.clist li.near{border-left-color:var(--nego)}
+.cal .day.near{box-shadow:inset 0 0 0 2px var(--nego)}
+.cal .neartag{font-size:10.5px;font-weight:700;color:var(--nego)}
+.agenda .near{color:var(--nego);font-weight:600;font-size:12px}
 .empty{padding:48px 24px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
 .empty h3{color:var(--ink);font-size:20px}
 .banner{font-size:13px;padding:10px 14px;border-radius:8px;background:var(--accent-soft);color:var(--ink)}
@@ -521,6 +539,7 @@ label.f input:disabled,label.f textarea:disabled,.inp:disabled{opacity:.7;cursor
   </nav>
 
   <div class="view" id="view-booking">
+  <div id="clash-alert" hidden></div>
   <div class="stats" id="stats"></div>
 
   <div class="bar">
@@ -541,7 +560,7 @@ label.f input:disabled,label.f textarea:disabled,.inp:disabled{opacity:.7;cursor
 
   <div class="view" id="view-calendar" hidden>
     <div class="vhead"><h2 id="cal-title"></h2><div class="grp"><button class="btn sm" type="button" id="cal-prev" aria-label="Bulan sebelumnya">‹</button><button class="btn sm" type="button" id="cal-today">Bulan ini</button><button class="btn sm" type="button" id="cal-next" aria-label="Bulan berikutnya">›</button></div></div>
-    <div class="legend"><span><i style="background:var(--early)"></i>Early</span><span><i style="background:var(--nego)"></i>Negotiation</span><span><i style="background:var(--conf)"></i>Confirmed</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--warn)"></i>Bentrok: tanggal, jam &amp; area sama</span></div>
+    <div class="legend"><span><i style="background:var(--early)"></i>Early</span><span><i style="background:var(--nego)"></i>Negotiation</span><span><i style="background:var(--conf)"></i>Confirmed</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--warn)"></i>Bentrok: jam &amp; area sama</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--nego)"></i>Berdekatan: area sama, jeda &lt; 90 menit</span></div>
     <div class="cal" id="cal-grid"></div>
     <div class="agenda" id="cal-agenda"></div>
   </div>
@@ -890,7 +909,7 @@ label.f input:disabled,label.f textarea:disabled,.inp:disabled{opacity:.7;cursor
 <div class="cfwrap" id="conflict" hidden role="alertdialog" aria-labelledby="cf-title">
   <div class="cfbox">
     <header><h2 id="cf-title">Jadwal bentrok</h2></header>
-    <div class="cb"><p style="margin:0" id="cf-intro"></p><ul class="clist" id="cf-list"></ul><p class="hint" style="margin:0">Cek lagi jam dan area. Kalau memang bisa berjalan bersamaan (misalnya area berbeda), lanjutkan saja.</p></div>
+    <div class="cb"><p style="margin:0" id="cf-intro"></p><ul class="clist" id="cf-list"></ul><p class="hint" style="margin:0" id="cf-note">Cek lagi jam dan area. Kalau memang bisa berjalan bersamaan (misalnya area berbeda), lanjutkan saja.</p></div>
     <footer><button class="btn" type="button" id="cf-back">Kembali &amp; ubah</button><button class="btn primary" type="button" id="cf-go">Tetap simpan</button></footer>
   </div>
 </div>
@@ -1076,6 +1095,7 @@ function visible(){
   }).sort((a,b)=>filter.period==="past"?(b.eventDate||"").localeCompare(a.eventDate||""):(a.eventDate||"9").localeCompare(b.eventDate||"9"));
 }
 function render(){
+  if(typeof renderClashAlert==="function")renderClashAlert();
   const t=today(),active=bookings.filter(b=>!b.cancelledAt),up=active.filter(b=>!b.eventDate||b.eventDate>=t);
   const cnt=s=>up.filter(b=>b.status===s).length;
   const paxConf=up.filter(b=>b.status==="confirmed").reduce((a,b)=>a+(+b.pax||0),0);
@@ -1113,7 +1133,7 @@ function render(){
     clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>',
     dish:'<svg viewBox="0 0 24 24"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5"/></svg>'};
-  const clash=typeof clashIds==="function"?clashIds(active.filter(x=>x.eventDate)):new Set();
+  const clash=typeof clashMap==="function"?clashMap(active.filter(x=>x.eventDate)):new Map();
   const tp=parseD(t),dayDiff=s=>{const d=parseD(s);return d?Math.round((d-tp)/864e5):null};
   const relLabel=n=>n===0?"Hari ini":n===1?"Besok":n>1&&n<=14?`H-${n}`:"";
   let lastDay=null,html="";
@@ -1129,7 +1149,7 @@ function render(){
     html+=`<article class="bk s-${b.status}${past?" past":""}">
       <div class="bk-date">${d?`<span class="wd">${DAYS[d.getDay()].slice(0,3)}</span><b>${d.getDate()}</b><span class="mo">${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</span>`:`<span class="mo">Tgl ?</span>`}</div>
       <div class="bk-main">
-        <div class="bk-top"><h3>${esc(b.company||b.customer)||"(Tanpa nama)"}</h3>${rl&&!past&&n>1?`<span class="when soon">${rl}</span>`:""}${clash.has(b.id)?`<span class="clash-tag" title="Tanggal, jam & area sama dengan event lain">Bentrok</span>`:""}</div>
+        <div class="bk-top"><h3>${esc(b.company||b.customer)||"(Tanpa nama)"}</h3>${rl&&!past&&n>1?`<span class="when soon">${rl}</span>`:""}${(()=>{const c=clash.get(b.id);if(!c)return"";const w=esc(c.with.join(", "));return c.level==="clash"?`<span class="clash-tag" title="Jam & area sama dengan: ${w}">Bentrok</span>`:`<span class="near-tag" title="Area sama, jeda kurang dari ${CLASH_GAP} menit dengan: ${w}">Jadwal berdekatan</span>`})()}</div>
         <div class="bk-meta">
           ${b.area?`<span class="tag area" title="Area">${ICON.pin}${esc(b.area)}</span>`:`<span class="tag miss">${ICON.pin}Area belum diisi</span>`}
           ${b.startTime?`<span class="tag time" title="Jam event">${ICON.clock}<b>${esc(b.startTime)}${b.endTime?"–"+esc(b.endTime):""}</b></span>`:`<span class="tag miss">${ICON.clock}Jam belum diisi</span>`}
@@ -1939,22 +1959,62 @@ function evRange(b){
   if(s==null)return[0,1440];
   if(e==null)e=s+240;if(e<=s)e+=1440;return[s,e];
 }
-const areaKey=a=>String(a||"").trim().toLowerCase().replace(/\s+/g," ");
-function areasClash(a,b){const x=areaKey(a),y=areaKey(b);if(!x||!y)return true;const full=/full|seluruh|semua|whole/;if(full.test(x)||full.test(y))return true;return x===y}
-function findConflicts(b,excludeId){
-  if(!b.eventDate)return[];const r=evRange(b);
-  return active().filter(o=>o.id!==excludeId&&o.eventDate===b.eventDate&&areasClash(o.area,b.area)&&(()=>{const q=evRange(o);return q[0]<r[1]&&r[0]<q[1]})());
+const CLASH_GAP=90; /* menit: jeda minimum antar event di area yang sama (setup & beres-beres) */
+const areaKey=a=>String(a||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+function areasClash(a,b){
+  const x=areaKey(a),y=areaKey(b);if(!x||!y)return true;
+  const full=/full|seluruh|semua|whole/;if(full.test(x)||full.test(y))return true;
+  if(x===y)return true;
+  /* penulisan mirip: "semi private" vs "Semi Private Room" */
+  return Math.min(x.length,y.length)>=4&&(x.includes(y)||y.includes(x));
 }
+function pairLevel(a,b){
+  if(!a.eventDate||a.eventDate!==b.eventDate||!areasClash(a.area,b.area))return null;
+  const x=evRange(a),y=evRange(b);
+  /* jam atau area belum diisi: belum pasti bentrok, tandai untuk dicek */
+  const unknown=!areaKey(a.area)||!areaKey(b.area)||!a.startTime||!b.startTime;
+  if(x[0]<y[1]&&y[0]<x[1])return unknown?{level:"near",gap:null}:{level:"clash",gap:0};
+  const gap=Math.max(y[0]-x[1],x[0]-y[1]);
+  return gap<CLASH_GAP?{level:"near",gap}:null;
+}
+function clashPairs(list){
+  const out=[];
+  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const p=pairLevel(list[i],list[j]);if(p)out.push({a:list[i],b:list[j],...p})}
+  return out.sort((p,q)=>p.a.eventDate.localeCompare(q.a.eventDate)||(p.level===q.level?0:p.level==="clash"?-1:1));
+}
+function clashMap(list){
+  const m=new Map();const put=(x,y,lv)=>{const c=m.get(x.id)||{level:"near",with:[]};if(lv==="clash")c.level="clash";c.with.push(bName(y));m.set(x.id,c)};
+  clashPairs(list).forEach(p=>{put(p.a,p.b,p.level);put(p.b,p.a,p.level)});return m;
+}
+function clashIds(list){const ids=new Set();clashMap(list).forEach((v,k)=>{if(v.level==="clash")ids.add(k)});return ids}
+function findConflicts(b,excludeId){
+  if(!b.eventDate)return[];
+  return active().filter(o=>o.id!==excludeId).map(o=>({o,...(pairLevel(b,o)||{})})).filter(x=>x.level).sort((p,q)=>(p.level===q.level?0:p.level==="clash"?-1:1));
+}
+const timeTxt=o=>o.startTime?esc(o.startTime)+(o.endTime?"–"+esc(o.endTime):""):"jam belum diisi";
+const gapTxt=g=>g==null?"cek jam/area":g<=0?"tanpa jeda":g<60?`jeda ${g} menit`:`jeda ${Math.floor(g/60)} jam${g%60?" "+g%60+" menit":""}`;
 function confirmConflicts(b,excludeId){
   const list=findConflicts(b,excludeId);
   if(!list.length)return Promise.resolve(true);
-  $("#cf-list").innerHTML=list.map(o=>`<li><b>${esc(bName(o))}</b> · ${STATUS[o.status]?.label||""}<br>${shortDate(o.eventDate)} · ${o.startTime?esc(o.startTime)+(o.endTime?"–"+esc(o.endTime):""):"jam belum diisi"} · area: ${esc(o.area||"belum diisi")} · ${+o.pax||0} pax</li>`).join("");
-  $("#cf-intro").innerHTML=`Booking <b>${esc(bName(b))}</b> (${shortDate(b.eventDate)}${b.startTime?", "+esc(b.startTime)+(b.endTime?"–"+esc(b.endTime):""):""}, area ${esc(b.area||"belum diisi")}) bentrok dengan:`;
+  const hard=list.some(x=>x.level==="clash");
+  $("#cf-title").textContent=hard?"Jadwal bentrok":"Jadwal berdekatan";
+  $("#cf-list").innerHTML=list.map(({o,level,gap})=>`<li class="${level}"><b>${esc(bName(o))}</b> · ${STATUS[o.status]?.label||""} · <b>${level==="clash"?"Bentrok":"Berdekatan, "+gapTxt(gap)}</b><br>${shortDate(o.eventDate)} · ${timeTxt(o)} · area: ${esc(o.area||"belum diisi")} · ${+o.pax||0} pax</li>`).join("");
+  $("#cf-intro").innerHTML=`Booking <b>${esc(bName(b))}</b> (${shortDate(b.eventDate)}${b.startTime?", "+timeTxt(b):""}, area ${esc(b.area||"belum diisi")}) ${hard?"bentrok dengan":"berdekatan dengan"}:`;
+  $("#cf-note").textContent=hard?"Cek lagi jam dan area. Kalau memang bisa berjalan bersamaan (misalnya area berbeda), lanjutkan saja.":`Jeda antar event di area yang sama kurang dari ${CLASH_GAP} menit. Pastikan cukup waktu untuk setup dan beres-beres.`;
   $("#conflict").hidden=false;$("#cf-back").focus();
   return new Promise(res=>{
     const done=v=>{$("#conflict").hidden=true;$("#cf-back").onclick=$("#cf-go").onclick=null;res(v)};
     $("#cf-back").onclick=()=>done(false);$("#cf-go").onclick=()=>done(true);
   });
+}
+function renderClashAlert(){
+  const box=$("#clash-alert");if(!box)return;
+  const t=today(),pairs=clashPairs(active().filter(b=>b.eventDate&&b.eventDate>=t));
+  if(!pairs.length){box.hidden=true;box.innerHTML="";return}
+  const nC=pairs.filter(p=>p.level==="clash").length,nN=pairs.length-nC;
+  box.hidden=false;box.className="calert"+(nC?" hard":"");
+  box.innerHTML=`<div class="ch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg><b>${[nC?`${nC} jadwal bentrok`:"",nN?`${nN} jadwal berdekatan`:""].filter(Boolean).join(" · ")}</b><span>di event mendatang, area yang sama</span></div>
+    <ul>${pairs.slice(0,6).map(p=>`<li class="${p.level}"><span class="lv">${p.level==="clash"?"Bentrok":gapTxt(p.gap)}</span><span class="dt">${shortDate(p.a.eventDate)} · ${esc(p.a.area||p.b.area||"area belum diisi")}</span><span class="pr"><button type="button" class="lnk" data-edit="${p.a.id}">${esc(bName(p.a))} (${timeTxt(p.a)})</button> ↔ <button type="button" class="lnk" data-edit="${p.b.id}">${esc(bName(p.b))} (${timeTxt(p.b)})</button></span></li>`).join("")}</ul>${pairs.length>6?`<p class="hint" style="margin:0">+${pairs.length-6} lainnya. Lihat tab Kalender.</p>`:""}`;
 }
 
 /* ================= CALENDAR ================= */
@@ -1973,17 +2033,18 @@ function renderCalendar(){
   const ev=active().filter(b=>b.eventDate);
   const byDay={};ev.forEach(b=>(byDay[b.eventDate]=byDay[b.eventDate]||[]).push(b));
   Object.values(byDay).forEach(l=>l.sort((a,b)=>evRange(a)[0]-evRange(b)[0]));
-  const clash=clashIds(ev),td=today();
+  const cm=clashMap(ev),td=today(),clash={has:id=>cm.get(id)?.level==="clash"};
   let html=["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(d=>`<div class="dow">${d}</div>`).join("");
   for(const d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
-    const k=dstr(d),list=byDay[k]||[],hasClash=list.some(b=>clash.has(b.id));
-    html+=`<div class="day${d.getMonth()!==m?" out":""}${k===td?" today":""}${hasClash?" clash":""}"><span class="dn">${d.getDate()}</span>${hasClash?`<span class="clashtag">Bentrok</span>`:""}${list.map(b=>`<button type="button" class="ev ${b.status}" data-open="${b.id}" title="${esc(bName(b))} · ${b.startTime||"—"} · ${b.area||"area ?"} · ${+b.pax||0} pax">${b.startTime?esc(b.startTime)+" ":""}${esc(bName(b))} · ${+b.pax||0}p</button>`).join("")}</div>`;
+    const k=dstr(d),list=byDay[k]||[],hasClash=list.some(b=>clash.has(b.id)),hasNear=!hasClash&&list.some(b=>cm.has(b.id));
+    html+=`<div class="day${d.getMonth()!==m?" out":""}${k===td?" today":""}${hasClash?" clash":hasNear?" near":""}"><span class="dn">${d.getDate()}</span>${hasClash?`<span class="clashtag">Bentrok</span>`:hasNear?`<span class="clashtag neartag">Berdekatan</span>`:""}${list.map(b=>`<button type="button" class="ev ${b.status}" data-open="${b.id}" title="${esc(bName(b))} · ${b.startTime||"—"} · ${b.area||"area ?"} · ${+b.pax||0} pax">${b.startTime?esc(b.startTime)+" ":""}${esc(bName(b))} · ${+b.pax||0}p</button>`).join("")}</div>`;
   }
   $("#cal-grid").innerHTML=html;
   const month=ev.filter(b=>{const d=parseD(b.eventDate);return d.getFullYear()===y&&d.getMonth()===m}).sort((a,b)=>a.eventDate.localeCompare(b.eventDate)||evRange(a)[0]-evRange(b)[0]);
   $("#cal-agenda").innerHTML=`<div class="ah">${month.length} event di ${MONTHS_L[m]} ${y}</div>`+(month.length?month.map(b=>{const d=parseD(b.eventDate);
-    return `<div class="ai ${b.status}" data-open="${b.id}"><b>${DAYS[d.getDay()].slice(0,3)}, ${d.getDate()} ${MONTHS[d.getMonth()]}</b><div class="who"><h3>${esc(bName(b))}</h3><p>${b.startTime?esc(b.startTime)+(b.endTime?"–"+esc(b.endTime):""):"Jam belum diisi"} · ${esc(b.area||"Area belum diisi")} · ${+b.pax||0} pax · ${STATUS[b.status].label}</p>${clash.has(b.id)?`<span class="clash">Bentrok jadwal/area dengan event lain</span>`:""}</div><span class="amt">${bTotal(b)?rp(bTotal(b)):""}</span></div>`}).join(""):`<div class="empty" style="padding:24px">Belum ada event di bulan ini.</div>`);
+    return `<div class="ai ${b.status}" data-open="${b.id}"><b>${DAYS[d.getDay()].slice(0,3)}, ${d.getDate()} ${MONTHS[d.getMonth()]}</b><div class="who"><h3>${esc(bName(b))}</h3><p>${b.startTime?esc(b.startTime)+(b.endTime?"–"+esc(b.endTime):""):"Jam belum diisi"} · ${esc(b.area||"Area belum diisi")} · ${+b.pax||0} pax · ${STATUS[b.status].label}</p>${clash.has(b.id)?`<span class="clash">Bentrok jadwal/area dengan ${esc(cm.get(b.id).with.join(", "))}</span>`:cm.has(b.id)?`<span class="near">Jadwal berdekatan (area sama, jeda &lt; ${CLASH_GAP} menit) dengan ${esc(cm.get(b.id).with.join(", "))}</span>`:""}</div><span class="amt">${bTotal(b)?rp(bTotal(b)):""}</span></div>`}).join(""):`<div class="empty" style="padding:24px">Belum ada event di bulan ini.</div>`);
 }
+$("#clash-alert").addEventListener("click",e=>{const t=e.target.closest("[data-edit]");if(!t)return;const b=bookings.find(x=>x.id===t.dataset.edit);if(b)openForm(b)});
 $("#cal-prev").onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderCalendar()};
 $("#cal-next").onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderCalendar()};
 $("#cal-today").onclick=()=>{const d=new Date();calMonth=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar()};
