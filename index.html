@@ -137,11 +137,15 @@ select.period{border:1px solid var(--line);background:var(--surface);border-radi
 .when{font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
 .when.soon{background:var(--accent-soft);color:var(--accent)}
 .clash-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--warn);color:var(--surface)}
-.bk-meta{display:flex;gap:6px;flex-wrap:wrap}
+.bk-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;padding:4px 9px;border-radius:7px;background:var(--sunken);color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tag svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .tag.area{background:var(--ink);color:var(--surface);font-weight:600}
 .tag.area svg{opacity:1}
+.tag.pax{background:var(--accent-soft);color:var(--accent);font-weight:600;padding:2px 10px 2px 8px}
+.tag.pax svg{opacity:1;width:16px;height:16px}
+.tag.pax b{font-family:var(--f-display);font-size:19px;font-weight:700;font-stretch:85%;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bk-day .paxsum{color:var(--ink);font-weight:700}
 .tag.miss{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
 .tag.src{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .bk-contact{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
@@ -1114,7 +1118,7 @@ function render(){
     const day=b.eventDate||"";
     if(day!==lastDay){lastDay=day;
       const same=rows.filter(x=>(x.eventDate||"")===day),n=dayDiff(day),rl=n!=null&&n>=0&&n<=1?relLabel(n):"";
-      html+=`<div class="bk-day"><div>${rl?`<span class="rel">${rl}</span>`:""}${day?longDate(day):"Tanggal belum diisi"}</div><span>${same.length} event · ${same.reduce((a,x)=>a+(+x.pax||0),0).toLocaleString("id-ID")} pax</span></div>`}
+      html+=`<div class="bk-day"><div>${rl?`<span class="rel">${rl}</span>`:""}${day?longDate(day):"Tanggal belum diisi"}</div><span>${same.length} event · <b class="paxsum">${same.reduce((a,x)=>a+(+x.pax||0),0).toLocaleString("id-ID")} pax</b></span></div>`}
     const d=parseD(b.eventDate),dp=dpState(b),past=b.eventDate&&b.eventDate<t,n=dayDiff(b.eventDate),rl=n!=null&&n>=0?relLabel(n):"";
     const items=(b.items||[]).filter(i=>i.name).map(i=>i.name),ac=(b.alacarte||[]).filter(i=>i.name).length;
     const menuTxt=b.menuType===OTS?"Dipesan di tempat":items.length?esc(items.join(", ")):'<span style="color:var(--muted)">Menu belum dipilih</span>';
@@ -1126,7 +1130,7 @@ function render(){
         <div class="bk-meta">
           ${b.area?`<span class="tag area" title="Area">${ICON.pin}${esc(b.area)}</span>`:`<span class="tag miss">${ICON.pin}Area belum diisi</span>`}
           <span class="tag">${ICON.clock}${b.startTime?esc(b.startTime)+(b.endTime?"–"+esc(b.endTime):""):"Jam belum diisi"}</span>
-          <span class="tag">${ICON.users}${+b.pax||0} pax</span>
+          <span class="tag pax" title="Jumlah tamu">${ICON.users}<b>${(+b.pax||0).toLocaleString("id-ID")}</b> pax</span>
           <span class="tag">${ICON.dish}${esc(b.menuType||"-")}</span>
           ${src?`<span class="tag src">${esc(src)}</span>`:""}
         </div>
