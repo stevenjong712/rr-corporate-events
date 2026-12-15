@@ -178,7 +178,7 @@ select.period{border:1px solid var(--line);background:var(--surface);border-radi
 .calert li{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:13px;background:var(--surface);border-radius:8px;padding:7px 10px}
 .calert .lv{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--nego);color:var(--surface);white-space:nowrap}
 .calert li.clash .lv{background:var(--warn)}
-.calert .dt{font-weight:600}
+.calert .dt{font-weight:600;overflow-wrap:anywhere}
 .calert .pr{min-width:0;overflow-wrap:anywhere}
 .lnk{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .near-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--nego);color:var(--surface)}
@@ -186,6 +186,88 @@ select.period{border:1px solid var(--line);background:var(--surface);border-radi
 .cal .day.near{box-shadow:inset 0 0 0 2px var(--nego)}
 .cal .neartag{font-size:10.5px;font-weight:700;color:var(--nego)}
 .agenda .near{color:var(--nego);font-weight:600;font-size:12px}
+
+/* ---------- app header ---------- */
+.appbar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px 0;display:flex;flex-direction:column;gap:14px}
+.appbar>*,.ab-nav>*{min-width:0}
+.ab-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ab-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.ab-brand img{height:48px;width:auto;flex:none;background:var(--paper);border-radius:10px;padding:3px 6px}
+.ab-title{min-width:0}
+.ab-title small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.ab-title h1{font-size:28px;font-weight:800;font-stretch:78%;letter-spacing:-.01em;line-height:1.05}
+.ab-user{display:flex;align-items:center;gap:10px;flex:none;padding:5px 6px 5px 5px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;font-family:var(--f-display)}
+.ab-who{display:flex;flex-direction:column;line-height:1.15;gap:2px}
+.ab-who b{font-size:13.5px;font-weight:600}
+.ab-who .role{align-self:flex-start;font-size:10px;padding:1px 7px}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:7px 10px;border-radius:999px;font-size:13px;font-weight:500}
+.iconbtn:hover{background:var(--sunken);color:var(--ink)}
+.iconbtn svg,.tab svg,.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ab-today{display:flex;align-items:stretch;gap:0;background:var(--ink);color:var(--bg);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.ab-date{padding:12px 18px;display:flex;flex-direction:column;justify-content:center;gap:2px;border-right:1px solid color-mix(in srgb,var(--bg) 18%,transparent);min-width:0}
+.ab-date span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-weight:600}
+.ab-date b{font-family:var(--f-display);font-size:19px;font-weight:700;font-stretch:85%;white-space:nowrap}
+.ab-kpis{display:flex;flex:1;min-width:0;flex-wrap:wrap}
+.abk{flex:1 1 150px;padding:12px 18px;display:flex;flex-direction:column;justify-content:center;gap:2px;border-right:1px solid color-mix(in srgb,var(--bg) 18%,transparent);min-width:0}
+.abk:last-child{border-right:0}
+.abk span{font-size:11.5px;opacity:.72}
+.abk b{font-family:var(--f-display);font-size:20px;font-weight:700;font-stretch:85%;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abk b small{font-family:var(--f-body);font-size:12px;font-weight:500;opacity:.8;margin-left:4px}
+.abk.next b{font-family:var(--f-body);font-size:14px;font-weight:600;white-space:normal;line-height:1.3}
+.abk.hot b{color:color-mix(in srgb,var(--accent) 70%,var(--bg))}
+.ab-nav{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin:0 -18px;padding:0 18px}
+.appbar .tabs{border-bottom:0;margin:0;gap:2px}
+.appbar .tab{display:inline-flex;align-items:center;gap:7px;padding:13px 12px 11px}
+.appbar .tab svg{width:16px;height:16px;opacity:.7}
+.appbar .tab[aria-selected="true"] svg{opacity:1;color:var(--accent)}
+.ab-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 0}
+.btn.tool{background:transparent;border-color:transparent;color:var(--ink);padding:7px 10px;font-size:13.5px}
+.btn.tool:hover{background:var(--sunken)}
+.ab-actions .btn.primary{padding:8px 14px}
+@media (max-width:760px){
+  .appbar{padding:12px 12px 0;border-radius:14px;gap:12px}
+  .ab-brand img{height:34px}
+  .ab-title h1{font-size:21px}
+  .ab-title small{font-size:10px}
+  .ab-who,.iconbtn span{display:none}
+  .ab-user{padding:3px;gap:2px}
+  .ab-actions,.appbar .tabs{max-width:100%}
+  .ab-nav{width:calc(100% + 24px)}
+  .ab-today{flex-direction:column}
+  .ab-kpis{flex:none;width:100%}
+  .ab-date{flex:none;border-right:0;border-bottom:1px solid color-mix(in srgb,var(--bg) 18%,transparent);padding:10px 14px}
+  .abk{flex:1 1 45%;padding:10px 14px}
+  .abk:nth-child(2n){border-right:0}
+  .abk.next{flex-basis:100%;border-top:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}
+  .ab-nav{margin:0 -12px;padding:0 12px;flex-direction:column-reverse;align-items:stretch;gap:0;min-width:0}
+  .ab-actions{padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap;gap:4px}
+  .btn.tool span{display:none}
+  .btn.tool{padding:8px 10px}
+  .ab-actions .btn.primary{margin-left:auto}
+  .appbar .tabs{overflow-x:auto;min-width:0}
+  .appbar .tab{padding:12px 10px 10px}
+}
+/* ---------- area usage ---------- */
+.au-ins{display:flex;gap:8px;flex-wrap:wrap}
+.au-ins .ins{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:2px;min-width:0}
+.au-ins .ins span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.au-ins .ins b{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.au-ins .ins em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.au-ins .ins.promo{border-color:var(--conf);background:var(--conf-soft)}
+.au-ins .ins.promo b{color:var(--conf)}
+.heat table{border-collapse:separate;border-spacing:3px;min-width:0;width:100%}
+.heat th{font-size:11px;letter-spacing:.04em;text-transform:none;color:var(--muted);font-weight:600;padding:4px 6px;text-align:center;border:0;white-space:nowrap}
+.heat th.d{text-align:left}
+.heat td{border:0;text-align:center;border-radius:6px;padding:9px 6px;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;min-width:56px}
+.heat td.d{text-align:left;font-weight:600;background:transparent;padding-left:2px;min-width:72px;white-space:nowrap}
+.heat td.z{color:var(--muted);font-weight:400;background:var(--bg)}
+.heat td.t{background:transparent;color:var(--ink);font-weight:700}
+.heat tr.tot td{background:transparent;font-weight:700;border-top:1px solid var(--line)}
+.heat .wk td.d{color:var(--accent)}
+.au-legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.au-legend i{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--bg),var(--accent))}
+.rcard h4{font-size:14px;font-weight:700;margin:4px 0 0}
 .empty{padding:48px 24px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
 .empty h3{color:var(--ink);font-size:20px}
 .banner{font-size:13px;padding:10px 14px;border-radius:8px;background:var(--accent-soft);color:var(--ink)}
@@ -514,29 +596,38 @@ label.f input:disabled,label.f textarea:disabled,.inp:disabled{opacity:.7;cursor
 
 <!-- ============ APP ============ -->
 <div class="wrap" id="v-app" hidden>
-  <div class="top">
-    <div class="brand">
-      <small>Rusty Rabbit Cafe · Kuningan</small>
-      <h1>Corporate Event Bookings</h1>
-      <div class="mode" id="mode"></div>
+  <header class="appbar">
+    <div class="ab-row">
+      <div class="ab-brand">
+        <img id="ab-logo" alt="Rusty Rabbit" hidden>
+        <div class="ab-title"><small>Rusty Rabbit Cafe · Kuningan</small><h1>Corporate Event Bookings</h1></div>
+      </div>
+      <div class="ab-user">
+        <span class="avatar" id="me-avatar" aria-hidden="true"></span>
+        <div class="ab-who"><b id="me-name"></b><span class="role" id="me-role"></span></div>
+        <button class="iconbtn" type="button" data-logout title="Keluar"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Keluar</span></button>
+      </div>
     </div>
-    <div class="userbar">
-      <span class="me"><span id="me-name"></span><span class="role" id="me-role"></span></span>
-      <button class="btn" id="btn-quotes" type="button" hidden>Quotation</button>
-      <button class="btn" id="btn-menus" type="button" hidden>Daftar menu prasmanan</button>
-      <button class="btn" id="btn-users" type="button" hidden>Kelola akses</button>
-      <button class="btn primary" id="btn-new" type="button" hidden>+ Booking baru</button>
-      <button class="btn ghost" type="button" data-logout>Keluar</button>
+    <div class="ab-today">
+      <div class="ab-date"><span>Hari ini</span><b id="mode"></b></div>
+      <div class="ab-kpis" id="ab-kpis"></div>
     </div>
-  </div>
-
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Tampilan">
-    <button class="tab" type="button" role="tab" data-view="booking" aria-selected="true">Booking</button>
-    <button class="tab" type="button" role="tab" data-view="calendar">Kalender</button>
-    <button class="tab" type="button" role="tab" data-view="kitchen">Kitchen</button>
-    <button class="tab" type="button" role="tab" data-view="customers">Customer</button>
-    <button class="tab" type="button" role="tab" data-view="report">Laporan</button>
-  </nav>
+    <div class="ab-nav">
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Tampilan">
+        <button class="tab" type="button" role="tab" data-view="booking" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="15" width="18" height="5" rx="1.5"/></svg>Booking</button>
+        <button class="tab" type="button" role="tab" data-view="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
+        <button class="tab" type="button" role="tab" data-view="kitchen"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5M4 21h16"/></svg>Kitchen</button>
+        <button class="tab" type="button" role="tab" data-view="customers"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Customer</button>
+        <button class="tab" type="button" role="tab" data-view="report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Laporan</button>
+      </nav>
+      <div class="ab-actions">
+        <button class="btn tool" id="btn-quotes" type="button" hidden title="Quotation"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Quotation</span></button>
+        <button class="btn tool" id="btn-menus" type="button" hidden title="Daftar menu prasmanan"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Daftar menu</span></button>
+        <button class="btn tool" id="btn-users" type="button" hidden title="Kelola akses"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/></svg><span>Akses</span></button>
+        <button class="btn primary" id="btn-new" type="button" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Booking baru</button>
+      </div>
+    </div>
+  </header>
 
   <div class="view" id="view-booking">
   <div id="clash-alert" hidden></div>
@@ -585,6 +676,15 @@ label.f input:disabled,label.f textarea:disabled,.inp:disabled{opacity:.7;cursor
     <div class="kpis" id="rp-kpis"></div>
     <div class="rcard"><h3>Omzet confirmed per bulan</h3><div class="bars" id="rp-bars"></div><div class="barlbl" id="rp-barlbl"></div></div>
     <div class="rcard"><h3>Per bulan</h3><div class="rtable" id="rp-months"></div></div>
+    <div class="rcard" id="au-card">
+      <div class="vhead"><h3>Pemakaian area &amp; hari tersibuk</h3><div class="grp"><select class="period" id="au-mode" aria-label="Booking yang dihitung"><option value="conf">Hanya Confirmed</option><option value="all">Semua booking aktif</option></select><select class="period" id="au-metric" aria-label="Ukuran"><option value="events">Jumlah event</option><option value="pax">Total pax</option></select></div></div>
+      <div class="au-ins" id="au-ins"></div>
+      <div class="rtable heat" id="au-area"></div>
+      <h4>Hari × jam mulai</h4>
+      <div class="rtable heat" id="au-slot"></div>
+      <div class="au-legend"><span>Sepi</span><i></i><span>Ramai</span></div>
+      <p class="hint" style="margin:0">Berdasarkan tanggal event di tahun terpilih. Nama area yang mirip digabung (misalnya "Outdoor" dan "outdoor area").</p>
+    </div>
     <div class="rgrid">
       <div class="rcard"><h3>Performa per sales</h3><div class="rtable" id="rp-sales"></div><p class="hint">Berdasarkan akun yang pertama kali membuat booking.</p></div>
       <div class="rcard"><h3>Alasan cancel terbanyak</h3><div class="rtable" id="rp-reasons"></div></div>
@@ -1096,6 +1196,7 @@ function visible(){
 }
 function render(){
   if(typeof renderClashAlert==="function")renderClashAlert();
+  if(typeof renderHeader==="function")renderHeader();
   const t=today(),active=bookings.filter(b=>!b.cancelledAt),up=active.filter(b=>!b.eventDate||b.eventDate>=t);
   const cnt=s=>up.filter(b=>b.status===s).length;
   const paxConf=up.filter(b=>b.status==="confirmed").reduce((a,b)=>a+(+b.pax||0),0);
@@ -2183,6 +2284,7 @@ function renderReport(){
   const rmax=Math.max(1,...r.reasons.map(x=>x.count));
   $("#rp-reasons").innerHTML=r.reasons.length?`<table><thead><tr><th>Alasan</th><th class="n">Jumlah</th><th style="width:30%"></th><th class="n">Nilai batal</th></tr></thead><tbody>${r.reasons.map(x=>`<tr><td>${esc(x.reason)}</td><td class="n">${x.count}</td><td><div class="hbar" style="width:${x.count/rmax*100}%"></div></td><td class="n">${x.value?rp(x.value):"-"}</td></tr>`).join("")}</tbody></table>`:`<p class="hint">Tidak ada booking yang dibatalkan di ${repYear}.</p>`;
   renderSources(r);
+  renderAreaUsage();
 }
 function renderSources(r){
   const row=x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.total}</td><td class="n">${x.confirmed}</td><td class="n">${pct(x.total?x.confirmed/x.total:0)}</td><td class="n">${x.revenue?rp(x.revenue):"-"}</td></tr>`;
@@ -2190,6 +2292,79 @@ function renderSources(r){
   $("#rp-sources").innerHTML=r.sources.length?`<table>${head}<tbody>${r.sources.map(row).join("")}</tbody></table>`:`<p class="hint">Belum ada data.</p>`;
   $("#rp-ads").innerHTML=r.ads.length?`<table>${head.replace("Sumber","Iklan")}<tbody>${r.ads.map(x=>row({...x,cancelled:0})).join("")}</tbody></table>`:`<p class="hint">Belum ada booking dari iklan yang diisi detailnya.</p>`;
 }
+
+/* ================= HEADER ================= */
+function renderHeader(){
+  const box=$("#ab-kpis");if(!box||!me)return;
+  if(window.QIMG&&QIMG.rusty&&!$("#ab-logo").src){$("#ab-logo").src=QIMG.rusty.src;$("#ab-logo").hidden=false}
+  $("#me-avatar").textContent=(me.full_name||me.email||"?").trim().charAt(0).toUpperCase();
+  const t=today(),act=bookings.filter(b=>!b.cancelledAt&&b.eventDate);
+  const td=act.filter(b=>b.eventDate===t);
+  const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const sun=new Date(mon);sun.setDate(sun.getDate()+6);
+  const wk=act.filter(b=>b.eventDate>=dstr(mon)&&b.eventDate<=dstr(sun));
+  const ym=t.slice(0,7),monthConf=act.filter(b=>b.eventDate.slice(0,7)===ym&&b.status==="confirmed");
+  const nowMin=(()=>{const d=new Date();return d.getHours()*60+d.getMinutes()})();
+  const next=act.filter(b=>b.eventDate>t||(b.eventDate===t&&(evRange(b)[1]>nowMin)))
+    .sort((a,b)=>a.eventDate.localeCompare(b.eventDate)||evRange(a)[0]-evRange(b)[0])[0];
+  const rev=monthConf.reduce((a,b)=>a+bTotal(b),0);
+  box.innerHTML=
+    `<div class="abk${td.length?" hot":""}"><span>Event hari ini</span><b>${td.length}<small>${td.reduce((a,b)=>a+(+b.pax||0),0).toLocaleString("id-ID")} pax</small></b></div>`+
+    `<div class="abk"><span>Minggu ini</span><b>${wk.length}<small>event · ${wk.reduce((a,b)=>a+(+b.pax||0),0).toLocaleString("id-ID")} pax</small></b></div>`+
+    (can.report&&can.report()?`<div class="abk"><span>Omzet confirmed ${MONTHS_L[Number(ym.slice(5))-1]}</span><b>${rev?"Rp "+short(rev):"Rp 0"}<small>${monthConf.length} event</small></b></div>`:"")+
+    `<div class="abk next"><span>Event berikutnya</span><b>${next?`${esc(bName(next))} · ${next.eventDate===t?"hari ini":shortDate(next.eventDate)}${next.startTime?" "+esc(next.startTime):""}${next.area?" · "+esc(next.area):""}`:"Belum ada event terjadwal"}</b></div>`;
+}
+
+/* ================= AREA USAGE ================= */
+const DAY_ORDER=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+const SLOTS=["Pagi (<11:00)","Siang (11–15)","Sore (15–18)","Malam (≥18)","Jam belum diisi"];
+function slotOf(b){if(!b.startTime)return 4;const h=Number(b.startTime.split(":")[0]);return h<11?0:h<15?1:h<18?2:3}
+function areaUsage(year,mode){
+  const list=bookings.filter(b=>!b.cancelledAt&&b.eventDate&&Number(b.eventDate.slice(0,4))===year&&(mode==="all"||b.status==="confirmed"));
+  const groups=[];
+  const groupOf=a=>{const k=areaKey(a)||"__none";
+    let g=groups.find(x=>x.key===k||(k!=="__none"&&x.key!=="__none"&&Math.min(k.length,x.key.length)>=4&&(x.key.includes(k)||k.includes(x.key))));
+    if(!g){g={key:k,labels:{},cells:Array.from({length:7},()=>({events:0,pax:0})),events:0,pax:0};groups.push(g)}
+    if(k!=="__none"){const l=String(a).trim();g.labels[l]=(g.labels[l]||0)+1}return g};
+  const days=Array.from({length:7},()=>({events:0,pax:0,slots:Array.from({length:5},()=>({events:0,pax:0}))}));
+  list.forEach(b=>{const di=(parseD(b.eventDate).getDay()+6)%7,g=groupOf(b.area),p=+b.pax||0;
+    g.cells[di].events++;g.cells[di].pax+=p;g.events++;g.pax+=p;days[di].events++;days[di].pax+=p;const s=days[di].slots[slotOf(b)];s.events++;s.pax+=p});
+  groups.forEach(g=>{g.label=g.key==="__none"?"Area belum diisi":Object.entries(g.labels).sort((a,b)=>b[1]-a[1])[0][0]});
+  groups.sort((a,b)=>(a.key==="__none")-(b.key==="__none")||b.events-a.events);
+  return{list,groups,days};
+}
+function heatCell(v,max,fmt){
+  if(!v)return`<td class="z">·</td>`;
+  const p=Math.round(15+85*(v/max));
+  return`<td style="background:color-mix(in srgb,var(--accent) ${p}%,var(--surface));color:${p>55?"var(--accent-ink)":"var(--ink)"}" title="${fmt(v)}">${fmt(v)}</td>`;
+}
+function renderAreaUsage(){
+  const mode=$("#au-mode").value,metric=$("#au-metric").value,u=areaUsage(repYear,mode);
+  const val=c=>metric==="pax"?c.pax:c.events,fmt=v=>v.toLocaleString("id-ID");
+  if(!u.list.length){$("#au-ins").innerHTML="";$("#au-area").innerHTML=`<p class="hint">Belum ada event ${mode==="conf"?"Confirmed ":""}di ${repYear}.</p>`;$("#au-slot").innerHTML="";return}
+  const groups=u.groups.slice(0,8),rest=u.groups.slice(8);
+  if(rest.length){const o={label:"Lainnya",cells:Array.from({length:7},(_,i)=>({events:rest.reduce((a,g)=>a+g.cells[i].events,0),pax:rest.reduce((a,g)=>a+g.cells[i].pax,0)})),events:rest.reduce((a,g)=>a+g.events,0),pax:rest.reduce((a,g)=>a+g.pax,0)};groups.push(o)}
+  const max=Math.max(1,...groups.flatMap(g=>g.cells.map(val)));
+  $("#au-area").innerHTML=`<table><thead><tr><th class="d">Hari</th>${groups.map(g=>`<th>${esc(g.label)}</th>`).join("")}<th>Total</th></tr></thead><tbody>${DAY_ORDER.map((d,i)=>`<tr class="${i>=5?"wk":""}"><td class="d">${d}</td>${groups.map(g=>heatCell(val(g.cells[i]),max,fmt)).join("")}<td class="t">${fmt(val(u.days[i]))||"-"}</td></tr>`).join("")}<tr class="tot"><td class="d">Total</td>${groups.map(g=>`<td class="t">${fmt(val(g))}</td>`).join("")}<td class="t">${fmt(u.days.reduce((a,d)=>a+val(d),0))}</td></tr></tbody></table>`;
+  const smax=Math.max(1,...u.days.flatMap(d=>d.slots.map(val)));
+  const showNone=u.days.some(d=>d.slots[4].events);
+  const sl=SLOTS.map((s,i)=>i).filter(i=>i<4||showNone);
+  $("#au-slot").innerHTML=`<table><thead><tr><th class="d">Hari</th>${sl.map(i=>`<th>${SLOTS[i]}</th>`).join("")}</tr></thead><tbody>${DAY_ORDER.map((d,i)=>`<tr class="${i>=5?"wk":""}"><td class="d">${d}</td>${sl.map(j=>heatCell(val(u.days[i].slots[j]),smax,fmt)).join("")}</tr>`).join("")}</tbody></table>`;
+  /* insights */
+  const dv=u.days.map((d,i)=>({i,v:val(d)})),busy=[...dv].sort((a,b)=>b.v-a.v)[0];
+  const minV=Math.min(...dv.map(x=>x.v)),quiet=dv.filter(x=>x.v===minV).map(x=>DAY_ORDER[x.i]);
+  const topArea=u.groups.filter(g=>g.key!=="__none").sort((a,b)=>val(b)-val(a))[0];
+  let hot={v:0};u.days.forEach((d,i)=>d.slots.slice(0,4).forEach((s,j)=>{if(val(s)>hot.v)hot={v:val(s),i,j}}));
+  const tot=dv.reduce((a,x)=>a+x.v,0),wkend=dv.slice(5).reduce((a,x)=>a+x.v,0);
+  const unit=metric==="pax"?"pax":"event";
+  $("#au-ins").innerHTML=
+    `<div class="ins"><span>Hari tersibuk</span><b>${DAY_ORDER[busy.i]}</b><em>${fmt(busy.v)} ${unit}</em></div>`+
+    `<div class="ins promo"><span>Hari tersepi · kandidat promo</span><b>${quiet.join(", ")}</b><em>${fmt(minV)} ${unit}</em></div>`+
+    (topArea?`<div class="ins"><span>Area paling sering dipakai</span><b>${esc(topArea.label)}</b><em>${fmt(val(topArea))} ${unit}</em></div>`:"")+
+    (hot.v?`<div class="ins"><span>Waktu paling ramai</span><b>${DAY_ORDER[hot.i]} ${SLOTS[hot.j].split(" ")[0].toLowerCase()}</b><em>${fmt(hot.v)} ${unit}</em></div>`:"")+
+    `<div class="ins"><span>Weekend vs weekday</span><b>${tot?Math.round(wkend/tot*100):0}% weekend</b><em>${fmt(wkend)} dari ${fmt(tot)} ${unit}</em></div>`;
+}
+$("#au-mode").addEventListener("change",renderAreaUsage);
+$("#au-metric").addEventListener("change",renderAreaUsage);
 $("#rp-year").addEventListener("change",e=>{repYear=Number(e.target.value);renderReport()});
 
 /* ---------- Excel helpers ---------- */
@@ -2217,6 +2392,11 @@ $("#rp-export").onclick=async()=>{
       {total:{m:"Total",e:{formula:"SUM(B2:B13)"},p:{formula:"SUM(C2:C13)"},r:{formula:"SUM(D2:D13)"},pl:{formula:"SUM(E2:E13)"},c:{formula:"SUM(F2:F13)"}}});
     xlsxSheet(wb,"Per Sales",[{h:"Dibuat oleh",k:"n",w:26},{h:"Booking",k:"t"},{h:"Confirmed",k:"c"},{h:"Dibatalkan",k:"x"},{h:"Konversi",k:"v",pct:true},{h:"Omzet confirmed",k:"r",w:18,money:true},{h:"Pipeline",k:"p",w:18,money:true}],
       r.sales.map(s=>({n:s.name,t:s.total,c:s.confirmed,x:s.cancelled,v:s.total?s.confirmed/s.total:0,r:s.revenue,p:s.pipeline})));
+    {const u=areaUsage(repYear,$("#au-mode").value);
+      xlsxSheet(wb,"Pemakaian Area",[{h:"Hari",k:"d",w:12},{h:"Area",k:"a",w:26},{h:"Event",k:"e",w:9},{h:"Pax",k:"p",w:9}],
+        u.groups.flatMap(g=>DAY_ORDER.map((d,i)=>({d,a:g.label,e:g.cells[i].events,p:g.cells[i].pax}))).filter(x=>x.e));
+      xlsxSheet(wb,"Hari x Jam",[{h:"Hari",k:"d",w:12},...SLOTS.map((s,i)=>({h:s,k:"s"+i,w:15}))],
+        u.days.map((x,i)=>Object.assign({d:DAY_ORDER[i]},...x.slots.map((s,j)=>({["s"+j]:s.events})))));}
     xlsxSheet(wb,"Alasan Cancel",[{h:"Alasan",k:"a",w:50},{h:"Jumlah",k:"c"},{h:"Nilai batal",k:"v",w:18,money:true}],r.reasons.map(x=>({a:x.reason,c:x.count,v:x.value})));
     xlsxSheet(wb,"Sumber Lead",[{h:"Sumber",k:"n",w:30},{h:"Booking",k:"t"},{h:"Confirmed",k:"c"},{h:"Dibatalkan",k:"x"},{h:"Konversi",k:"v",pct:true},{h:"Omzet confirmed",k:"r",w:18,money:true}],
       r.sources.map(s=>({n:s.name,t:s.total,c:s.confirmed,x:s.cancelled,v:s.total?s.confirmed/s.total:0,r:s.revenue})));
